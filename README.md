@@ -44,8 +44,10 @@ opentelemetry_shigoto:setup().
 
 ## Attributes
 
-- `shigoto.job.id` — Job ID
-- `shigoto.job.worker` — Worker module name
-- `shigoto.job.queue` — Queue name
-- `shigoto.job.attempt` — Current attempt number
-- `shigoto.job.duration_ms` — Execution duration (completed/failed only)
+- `shigoto.job_id` — Job ID
+- `shigoto.worker` — Worker module name
+- `shigoto.queue` — Queue name
+- `shigoto.attempt` — Current attempt number
+- `shigoto.priority` — Job priority
+- `shigoto.duration_ms` — Execution duration (completed/failed only)
+- `shigoto.queue_wait_ms` — Time spent waiting in the queue (completed/failed/claimed only)
