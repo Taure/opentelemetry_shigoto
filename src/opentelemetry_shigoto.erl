@@ -3,7 +3,7 @@
 OpenTelemetry instrumentation for Shigoto background jobs.
 
 Subscribes to Shigoto's telemetry events and creates OTel spans
-and metrics for job execution, queue operations, and resilience.
+for job execution, queue operations, and resilience.
 
 ## Setup
 
@@ -65,7 +65,7 @@ handle_event([shigoto, job, completed], Measurements, Metadata, Opts) ->
     DurationMs = maps:get(duration_ms, Measurements, 0),
     Attributes = job_attributes(Metadata, Measurements),
     Ctx = otel_tracer:start_span(Tracer, SpanName, #{
-        kind => ?SPAN_KIND_INTERNAL,
+        kind => ?SPAN_KIND_CONSUMER,
         attributes => Attributes
     }),
     otel_span:set_status(Ctx, ?OTEL_STATUS_OK, <<>>),
@@ -79,7 +79,7 @@ handle_event([shigoto, job, failed], Measurements, Metadata, Opts) ->
     Reason = maps:get(reason, Metadata, <<"unknown">>),
     Attributes = job_attributes(Metadata, Measurements),
     Ctx = otel_tracer:start_span(Tracer, SpanName, #{
-        kind => ?SPAN_KIND_INTERNAL,
+        kind => ?SPAN_KIND_CONSUMER,
         attributes => Attributes#{~"error.message" => Reason}
     }),
     otel_span:set_status(Ctx, ?OTEL_STATUS_ERROR, Reason),
@@ -94,7 +94,7 @@ handle_event([shigoto, job, inserted], _Measurements, Metadata, Opts) ->
         ~"shigoto.priority" => maps:get(priority, Metadata, 0)
     },
     Ctx = otel_tracer:start_span(Tracer, SpanName, #{
-        kind => ?SPAN_KIND_INTERNAL,
+        kind => ?SPAN_KIND_PRODUCER,
         attributes => Attributes
     }),
     otel_span:end_span(Ctx);
@@ -116,7 +116,7 @@ handle_event([shigoto, job, snoozed], _Measurements, Metadata, _Opts) ->
     Tracer = tracer(),
     Reason = maps:get(snooze_reason, Metadata, <<>>),
     Ctx = otel_tracer:start_span(Tracer, <<"shigoto.job.snooze">>, #{
-        kind => ?SPAN_KIND_INTERNAL,
+        kind => ?SPAN_KIND_CONSUMER,
         attributes => #{
             ~"shigoto.job_id" => maps:get(job_id, Metadata, 0),
             ~"shigoto.worker" => to_binary(maps:get(worker, Metadata, <<>>)),
@@ -127,7 +127,7 @@ handle_event([shigoto, job, snoozed], _Measurements, Metadata, _Opts) ->
 handle_event([shigoto, job, discarded], _Measurements, Metadata, _Opts) ->
     Tracer = tracer(),
     Ctx = otel_tracer:start_span(Tracer, <<"shigoto.job.discard">>, #{
-        kind => ?SPAN_KIND_INTERNAL,
+        kind => ?SPAN_KIND_CONSUMER,
         attributes => #{
             ~"shigoto.job_id" => maps:get(job_id, Metadata, 0),
             ~"shigoto.worker" => to_binary(maps:get(worker, Metadata, <<>>)),
@@ -139,7 +139,7 @@ handle_event([shigoto, job, discarded], _Measurements, Metadata, _Opts) ->
 handle_event([shigoto, job, cancelled], _Measurements, Metadata, _Opts) ->
     Tracer = tracer(),
     Ctx = otel_tracer:start_span(Tracer, <<"shigoto.job.cancel">>, #{
-        kind => ?SPAN_KIND_INTERNAL,
+        kind => ?SPAN_KIND_CONSUMER,
         attributes => #{
             ~"shigoto.job_id" => maps:get(job_id, Metadata, 0),
             ~"shigoto.worker" => to_binary(maps:get(worker, Metadata, <<>>))
@@ -205,7 +205,7 @@ handle_event([shigoto, resilience, load_shed], _Measurements, Metadata, _Opts) -
 handle_event([shigoto, batch, completed], _Measurements, Metadata, _Opts) ->
     Tracer = tracer(),
     Ctx = otel_tracer:start_span(Tracer, <<"shigoto.batch.complete">>, #{
-        kind => ?SPAN_KIND_INTERNAL,
+        kind => ?SPAN_KIND_CONSUMER,
         attributes => #{
             ~"shigoto.batch_id" => maps:get(batch_id, Metadata, 0),
             ~"shigoto.total_jobs" => maps:get(total_jobs, Metadata, 0),
