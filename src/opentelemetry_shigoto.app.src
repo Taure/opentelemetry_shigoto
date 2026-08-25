@@ -4,5 +4,7 @@
     {registered, []},
     {applications, [kernel, stdlib, telemetry, opentelemetry_api]},
     {env, []},
-    {modules, []}
+    {modules, []},
+    {licenses, ["MIT"]},
+    {links, [{"GitHub", "https://github.com/Taure/opentelemetry_shigoto"}]}
 ]}.
