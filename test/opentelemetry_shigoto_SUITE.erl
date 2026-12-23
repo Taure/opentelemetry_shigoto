@@ -1,6 +1,16 @@
 -module(opentelemetry_shigoto_SUITE).
 
--compile(export_all).
+-export([all/0, init_per_suite/1, end_per_suite/1, init_per_testcase/2, end_per_testcase/2]).
+-export([
+    insert_span_is_producer/1,
+    execute_span_is_consumer/1,
+    failed_span_is_consumer/1,
+    snooze_span_is_consumer/1,
+    discard_span_is_consumer/1,
+    cancel_span_is_consumer/1,
+    batch_span_is_consumer/1,
+    queue_poll_span_is_internal/1
+]).
 
 -include_lib("stdlib/include/assert.hrl").
 -include_lib("opentelemetry_api/include/opentelemetry.hrl").
